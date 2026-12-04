@@ -9,21 +9,7 @@ export type ArtKey =
   | "enemy4.png"
   | "enemy5.png"
   | "victory.png"
-  | "defeat.png"
-  | "sym_sword1.png"
-  | "sym_sword2.png"
-  | "sym_sword3.png"
-  | "sym_shield1.png"
-  | "sym_shield2.png"
-  | "sym_shield3.png"
-  | "sym_gem1.png"
-  | "sym_gem2.png"
-  | "sym_gem3.png"
-  | "sym_heart.png"
-  | "sym_redbottle.png"
-  | "sym_bluebottle.png"
-  | "sym_bottle1.png"
-  | "sym_fire1.png";
+  | "defeat.png";
 
 export type SymbolEffect =
   | { kind: "damage"; amount: number }
@@ -48,7 +34,6 @@ export type SymbolClass = "weapon" | "potion" | "booster" | "coin" | "upgrader" 
 export type SymbolDefinition = {
   id: string;
   name: string;
-  art: ArtKey;
   rarity: "common" | "uncommon" | "rare";
   description: string;
   effects: readonly SymbolEffect[];

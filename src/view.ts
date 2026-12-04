@@ -1,4 +1,4 @@
-import { ASSET_URLS, SYMBOL_ART_URLS } from "./assets";
+import { ART_URLS, SYMBOL_ART_URLS } from "./assets";
 import { Fireworks } from "./fireworks";
 import { DEFAULT_SETTINGS, DIFFICULTIES, LENGTHS } from "./game/balance";
 import { SYMBOLS, SYMBOL_BY_ID, boostedAmount, classNoun } from "./game/content";
@@ -33,6 +33,8 @@ const HEIGHT = 720;
 const CARD_SIZE = 148;
 const CARD_GAP = 12;
 const POP_MS = 520;
+const DIM_FADE_MS = 250;
+const BOARD_DIM_ALPHA = 0.6;
 const POTION_CAPTIONS = ["HEAL POTION", "MAX HEALTH POTION", "MAX BLOCK POTION"];
 
 type HitArea = {
@@ -78,6 +80,8 @@ export class GameView {
   // When each board cell last received a freshly bought symbol.
   private readonly cellPopAt: number[] = Array.from({ length: 9 }, () => -1000);
   private hoverUpdatedAt = performance.now();
+  // Board dimming while shopping: 0 = normal, 1 = fully dimmed.
+  private boardDim = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const context = canvas.getContext("2d");
@@ -92,49 +96,30 @@ export class GameView {
   }
 
   async loadAssets(): Promise<void> {
-    await Promise.all(
-      Object.entries(ASSET_URLS).map(async ([key, source]) => {
+    const load = (source: string | undefined, label: string): Promise<HTMLImageElement> =>
+      new Promise((resolve, reject) => {
+        if (!source) throw new Error(`Missing game image: ${label}`);
         const image = new Image();
-        await new Promise<void>((resolve, reject) => {
-          image.addEventListener("load", () => resolve(), { once: true });
-          image.addEventListener(
-            "error",
-            () => reject(new Error(`Unable to load game image: ${key}`)),
-            { once: true },
-          );
-          image.src = source;
+        image.addEventListener("load", () => resolve(image), { once: true });
+        image.addEventListener("error", () => reject(new Error(`Unable to load game image: ${label}`)), {
+          once: true,
         });
-        this.images.set(key as ArtKey, image);
+        image.src = source;
+      });
+    await Promise.all([
+      ...(Object.entries(ART_URLS) as [ArtKey, string][]).map(async ([key, source]) => {
+        this.images.set(key, await load(source, key));
       }),
-    );
-    await Promise.all(
-      Object.entries(SYMBOL_ART_URLS).map(async ([id, source]) => {
-        const image = new Image();
-        try {
-          await new Promise<void>((resolve, reject) => {
-            image.addEventListener("load", () => resolve(), { once: true });
-            image.addEventListener("error", () => reject(new Error(id)), { once: true });
-            image.src = source;
-          });
-          this.symbolImages.set(id, image);
-        } catch {
-          // Keep the fallback art for this symbol.
-        }
+      ...SYMBOLS.map(async ({ id }) => {
+        this.symbolImages.set(id, await load(SYMBOL_ART_URLS[id], `art/symbols/${id}.png`));
       }),
-    );
+    ]);
     this.render();
   }
 
-  private drawSymbolImage(
-    symbol: { id: string; art: ArtKey },
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-  ): void {
-    const custom = this.symbolImages.get(symbol.id);
-    if (custom) this.context.drawImage(custom, x, y, width, height);
-    else this.drawImage(symbol.art, x, y, width, height);
+  private drawSymbolImage(symbol: { id: string }, x: number, y: number, width: number, height: number): void {
+    const image = this.symbolImages.get(symbol.id);
+    if (image) this.context.drawImage(image, x, y, width, height);
   }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
@@ -259,6 +244,7 @@ export class GameView {
 
     this.shopOpen = false;
     this.shopUpgrading = false;
+    this.boardDim = 0;
     if (this.state.screen === "combat") {
       this.spinBoard(false);
       this.screenTimer = null;
@@ -649,6 +635,11 @@ export class GameView {
       if (next !== target) hoverAnimating = true;
     }
     if (hoverAnimating || hovered !== null) this.scheduleFrame();
+    const dimTarget = this.shopOpen && !this.shopUpgrading ? 1 : 0;
+    const dimStep = elapsed / DIM_FADE_MS;
+    this.boardDim =
+      dimTarget > this.boardDim ? Math.min(dimTarget, this.boardDim + dimStep) : Math.max(dimTarget, this.boardDim - dimStep);
+    if (this.boardDim !== dimTarget) this.scheduleFrame();
 
     // Lifted cells are drawn last so they overlap their neighbours.
     const order = Array.from({ length: 9 }, (_, index) => index).sort(
@@ -692,6 +683,7 @@ export class GameView {
       context.shadowOffsetY = 0;
       if (this.spinning || !slot) {
         context.restore();
+        this.drawCellDim(x, y, popAge);
         continue;
       }
 
@@ -720,6 +712,7 @@ export class GameView {
         context.strokeRect(x + 1, y + 1, CARD_SIZE - 2, CARD_SIZE - 2);
       }
       context.restore();
+      this.drawCellDim(x, y, popAge);
       if (this.boardIsLive()) {
         this.addHitArea({
           x,
@@ -757,13 +750,24 @@ export class GameView {
       } else {
         this.drawButton("END TURN", 525, 650, 230, () => this.endCombatTurn());
       }
-      this.drawButton(this.shopOpen ? "CLOSE SHOP" : `SHOP · ${this.state.gold} GOLD`, 775, 650, 260, () => {
+      this.drawButton(this.shopOpen ? `CLOSE SHOP · ${this.state.gold} GOLD` : `SHOP · ${this.state.gold} GOLD`, 775, 650, 260, () => {
         this.shopOpen = !this.shopOpen;
         this.shopUpgrading = false;
         this.targeting = null;
       });      if (this.shopOpen) this.drawShop();
       if (this.targeting === null) this.drawHoveredSymbol();
     }
+  }
+
+  // Shades a board cell while shopping; a freshly placed symbol stays bright through its pop, then fades into the dim.
+  private drawCellDim(x: number, y: number, popAge: number): void {
+    if (this.boardDim <= 0) return;
+    const settle = Math.min(1, Math.max(0, (popAge - POP_MS) / DIM_FADE_MS));
+    if (settle < 1) this.scheduleFrame();
+    const alpha = BOARD_DIM_ALPHA * this.boardDim * settle;
+    if (alpha <= 0) return;
+    this.context.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+    this.context.fillRect(x, y, CARD_SIZE, CARD_SIZE);
   }
 
   // Neutral outline on every neighbour the hovered symbol would affect.
@@ -1228,7 +1232,7 @@ export class GameView {
   private drawStatReward(): void {
     const stats = {
       health: { heading: "MAXIMUM HEALTH", unit: "health", art: "heartstone", detail: "Raises and restores your health." },
-      gold: { heading: "GOLD", unit: "gold", art: "gold-coin", detail: "Spend it in the shop during battle." },
+      gold: { heading: "GOLD", unit: "gold", art: "copper-coin", detail: "Spend it in the shop during battle." },
       block: { heading: "MAXIMUM BLOCK", unit: "block", art: "bastion-seal", detail: "Lets you keep more block between turns." },
     } as const;
     this.drawOptionPanels(
@@ -1277,7 +1281,6 @@ export class GameView {
       id: symbol.id,
       title: symbol.name,
       description: symbol.description,
-      art: symbol.art,
       rarity: symbol.rarity,
       upgrades: this.state.rewardUpgrades[this.state.rewardOptions.indexOf(symbol)] ?? 0,
     }));

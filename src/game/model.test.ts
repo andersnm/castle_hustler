@@ -231,7 +231,7 @@ describe("game model", () => {
       maxBlock: { kind: "maxBlock", ids: ["bastion-pebble", "bastion-ward", "bastion-seal"], amounts: [3, 6, 9] },
       actions: { kind: "gainActions", ids: ["spark-gem", "focus-gem", "power-gem"], amounts: [1, 2, 3] },
       boostTurn: { kind: "boostAdjacentTurn", ids: ["rally-charm", "rally-banner", "war-horn"], amounts: [2, 5, 9] },
-      boostOne: { kind: "boostAdjacent", ids: ["optimizer", "brewer", "masterwork-rune"], amounts: [1, 2, 3] },
+      boostOne: { kind: "boostAdjacent", ids: ["optimizer", "smiths-blessing", "masterwork-rune"], amounts: [1, 2, 3] },
     };
     const rarities = ["common", "uncommon", "rare"];
     for (const family of Object.values(families)) {
@@ -249,7 +249,7 @@ describe("game model", () => {
       expect(symbol?.effects).toEqual([{ kind: "boostAdjacentAll", amount }]);
       expect(symbol?.exhaustAfter).toBe(1);
     }
-    for (const id of ["rally-charm", "rally-banner", "war-horn", "loaded-dice", "optimizer", "smiths-blessing", "masterwork-rune", "anvil-of-ages", "copper-coin", "silver-coin", "gold-coin"]) {
+    for (const id of ["rally-charm", "rally-banner", "war-horn", "loaded-dice", "optimizer", "smiths-blessing", "masterwork-rune", "anvil-of-ages", "copper-coin"]) {
       expect(SYMBOLS.find((symbol) => symbol.id === id)?.actionCost).toBe(0);
     }
   });
@@ -841,7 +841,7 @@ describe("game model", () => {
     const upgraders = SYMBOLS.filter((symbol) =>
       symbol.effects.some((effect) => effect.kind === "boostAdjacent" || effect.kind === "boostAdjacentAll"),
     );
-    expect(upgraders.length).toBeGreaterThanOrEqual(5);
+    expect(upgraders.length).toBeGreaterThanOrEqual(4);
     for (const symbol of upgraders) expect(symbol.actionCost).toBe(0);
   });
   it("makes elite fights offer uncommon or rare rewards", () => {
@@ -899,7 +899,6 @@ describe("game model", () => {
     const twoStat = {
       id: "test-two-stat",
       name: "Two Stat",
-      art: "sym_sword1.png" as const,
       rarity: "common" as const,
       description: "",
       class: "weapon" as const,
@@ -918,7 +917,7 @@ describe("game model", () => {
     expect(boostedAmount(sword, 0, 3)).toBe(5);
   });
   it("makes gold coins free and exhaust after 4 uses", () => {
-    for (const id of ["copper-coin", "silver-coin", "gold-coin"]) {
+    for (const id of ["copper-coin"]) {
       expect(SYMBOL_BY_ID.get(id)?.exhaustAfter).toBe(4);
       expect(SYMBOL_BY_ID.get(id)?.actionCost).toBe(0);
     }
@@ -956,8 +955,8 @@ describe("game model", () => {
     for (const id of ["heart-charm", "heart-amulet", "heartstone", "bastion-pebble", "bastion-ward", "bastion-seal"]) {
       expect(classOf(id)).toBe("booster");
     }
-    for (const id of ["copper-coin", "silver-coin", "gold-coin"]) expect(classOf(id)).toBe("coin");
-    for (const id of ["optimizer", "brewer", "smiths-blessing", "masterwork-rune", "anvil-of-ages", "rally-charm", "rally-banner", "war-horn"]) {
+    for (const id of ["copper-coin"]) expect(classOf(id)).toBe("coin");
+    for (const id of ["optimizer", "smiths-blessing", "masterwork-rune", "anvil-of-ages", "rally-charm", "rally-banner", "war-horn"]) {
       expect(classOf(id)).toBe("upgrader");
     }
     for (const id of ["loaded-dice", "quicksilver-sigil", "purging-flame", "spark-gem", "focus-gem", "power-gem"]) {
@@ -971,7 +970,7 @@ describe("game model", () => {
   });
 
   it("lets boost and upgrade symbols touch weapons and potions, and Purging Flame touch every class", () => {
-    for (const id of ["rally-charm", "rally-banner", "war-horn", "optimizer", "brewer", "smiths-blessing", "masterwork-rune", "anvil-of-ages"]) {
+    for (const id of ["rally-charm", "rally-banner", "war-horn", "optimizer", "smiths-blessing", "masterwork-rune", "anvil-of-ages"]) {
       expect(SYMBOL_BY_ID.get(id)?.affectsSymbolClasses).toEqual(["weapon", "potion"]);
     }
     expect(SYMBOL_BY_ID.get("purging-flame")?.affectsSymbolClasses).toEqual([...ALL_SYMBOL_CLASSES]);

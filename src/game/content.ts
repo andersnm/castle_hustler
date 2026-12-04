@@ -9,7 +9,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "spark-gem",
     name: "Spark Gem",
-    art: "sym_gem1.png",
     rarity: "common",
     description: "Gain 1 action.",
     actionCost: 0,
@@ -20,7 +19,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     id: "rally-charm",
     affectsSymbolClasses: ["weapon", "potion"],
     name: "Rally Charm",
-    art: "sym_gem3.png",
     rarity: "common",
     description: "Adjacent weapons and potions get +2 this turn.",
     effects: [{ kind: "boostAdjacentTurn", amount: 2 }],
@@ -31,7 +29,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     id: "rally-banner",
     affectsSymbolClasses: ["weapon", "potion"],
     name: "Rally Banner",
-    art: "sym_gem3.png",
     rarity: "uncommon",
     description: "Adjacent weapons and potions get +5 this turn.",
     effects: [{ kind: "boostAdjacentTurn", amount: 5 }],
@@ -42,7 +39,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     id: "war-horn",
     affectsSymbolClasses: ["weapon", "potion"],
     name: "War Horn",
-    art: "sym_gem3.png",
     rarity: "rare",
     description: "Adjacent weapons and potions get +9 this turn.",
     effects: [{ kind: "boostAdjacentTurn", amount: 9 }],
@@ -52,7 +48,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "quicksilver-sigil",
     name: "Quicksilver Sigil",
-    art: "sym_gem2.png",
     rarity: "rare",
     description: "Adjacent symbols cost no actions this turn.",
     effects: [{ kind: "freeAdjacentTurn", amount: 0 }],
@@ -62,7 +57,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "loaded-dice",
     name: "Loaded Dice",
-    art: "sym_gem1.png",
     rarity: "common",
     description: "Reroll the board with the symbols you have not played this turn.",
     actionCost: 0,
@@ -72,7 +66,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "copper-coin",
     name: "Copper Coin",
-    art: "sym_gem2.png",
     rarity: "common",
     description: "Gain 1 gold.",
     effects: [{ kind: "gainGold", amount: 1 }],
@@ -80,30 +73,9 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     exhaustAfter: 4,
   },
   {
-    id: "silver-coin",
-    name: "Silver Coin",
-    art: "sym_gem2.png",
-    rarity: "uncommon",
-    description: "Gain 2 gold.",
-    effects: [{ kind: "gainGold", amount: 2 }],
-    actionCost: 0,
-    exhaustAfter: 4,
-  },
-  {
-    id: "gold-coin",
-    name: "Gold Coin",
-    art: "sym_gem2.png",
-    rarity: "rare",
-    description: "Gain 3 gold.",
-    effects: [{ kind: "gainGold", amount: 3 }],
-    actionCost: 0,
-    exhaustAfter: 4,
-  },
-  {
     id: "purging-flame",
     affectsSymbolClasses: ALL_SYMBOL_CLASSES,
     name: "Purging Flame",
-    art: "sym_fire1.png",
     rarity: "common",
     description: "Destroy an adjacent symbol, removing it from your deck for good.",
     effects: [{ kind: "destroyAdjacent", amount: 0 }],
@@ -112,7 +84,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "valnir-sword",
     name: "Valnir Sword",
-    art: "sym_sword1.png",
     rarity: "common",
     description: "Deal 2 damage.",
     effects: [{ kind: "damage", amount: 2 }],
@@ -120,7 +91,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "dagnur-shield",
     name: "Dagnur Shield",
-    art: "sym_shield1.png",
     rarity: "common",
     description: "Gain 2 block.",
     effects: [{ kind: "block", amount: 2 }],
@@ -128,7 +98,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "bastion-pebble",
     name: "Bastion Pebble",
-    art: "sym_shield2.png",
     rarity: "common",
     description: "Raise your maximum block by 3.",
     effects: [{ kind: "maxBlock", amount: 3 }],
@@ -138,7 +107,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "bastion-ward",
     name: "Bastion Ward",
-    art: "sym_shield2.png",
     rarity: "uncommon",
     description: "Raise your maximum block by 6.",
     effects: [{ kind: "maxBlock", amount: 6 }],
@@ -148,7 +116,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "bastion-seal",
     name: "Bastion Seal",
-    art: "sym_shield3.png",
     rarity: "rare",
     description: "Raise your maximum block by 9.",
     effects: [{ kind: "maxBlock", amount: 9 }],
@@ -158,7 +125,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "focus-gem",
     name: "Focus Gem",
-    art: "sym_gem1.png",
     rarity: "uncommon",
     description: "Gain 2 actions.",
     actionCost: 0,
@@ -168,7 +134,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "power-gem",
     name: "Power Gem",
-    art: "sym_gem2.png",
     rarity: "rare",
     description: "Gain 3 actions.",
     actionCost: 0,
@@ -179,7 +144,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     id: "optimizer",
     affectsSymbolClasses: ["weapon", "potion"],
     name: "Optimizer",
-    art: "sym_gem3.png",
     rarity: "common",
     description: "Permanently upgrade one adjacent weapon or potion of your choice by 1.",
     effects: [{ kind: "boostAdjacent", amount: 1 }],
@@ -189,7 +153,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "heart-charm",
     name: "Heart Charm",
-    art: "sym_heart.png",
     rarity: "common",
     description: "Gain 3 maximum health.",
     effects: [{ kind: "maxHealth", amount: 3 }],
@@ -199,7 +162,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "heart-amulet",
     name: "Heart Amulet",
-    art: "sym_heart.png",
     rarity: "uncommon",
     description: "Gain 6 maximum health.",
     effects: [{ kind: "maxHealth", amount: 6 }],
@@ -209,7 +171,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "heartstone",
     name: "Heartstone",
-    art: "sym_heart.png",
     rarity: "rare",
     description: "Gain 9 maximum health.",
     effects: [{ kind: "maxHealth", amount: 9 }],
@@ -219,7 +180,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "red-tonic",
     name: "Red Tonic",
-    art: "sym_redbottle.png",
     rarity: "common",
     description: "Heal 3 health.",
     effects: [{ kind: "heal", amount: 3 }],
@@ -229,7 +189,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "blue-tonic",
     name: "Blue Tonic",
-    art: "sym_bluebottle.png",
     rarity: "uncommon",
     description: "Heal 6 health.",
     effects: [{ kind: "heal", amount: 6 }],
@@ -239,7 +198,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
   {
     id: "golden-tonic",
     name: "Golden Tonic",
-    art: "sym_bottle1.png",
     rarity: "rare",
     description: "Heal 9 health.",
     effects: [{ kind: "heal", amount: 9 }],
@@ -247,21 +205,9 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     exhaustAfter: 3,
   },
   {
-    id: "brewer",
-    affectsSymbolClasses: ["weapon", "potion"],
-    name: "Brewer's Focus",
-    art: "sym_bottle1.png",
-    rarity: "uncommon",
-    description: "Permanently upgrade one adjacent weapon or potion of your choice by 2.",
-    effects: [{ kind: "boostAdjacent", amount: 2 }],
-    actionCost: 0,
-    exhaustAfter: 3,
-  },
-  {
     id: "masterwork-rune",
     affectsSymbolClasses: ["weapon", "potion"],
     name: "Masterwork Rune",
-    art: "sym_gem3.png",
     rarity: "rare",
     description: "Permanently upgrade one adjacent weapon or potion of your choice by 3.",
     effects: [{ kind: "boostAdjacent", amount: 3 }],
@@ -272,7 +218,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     id: "smiths-blessing",
     affectsSymbolClasses: ["weapon", "potion"],
     name: "Smith's Blessing",
-    art: "sym_fire1.png",
     rarity: "uncommon",
     description: "Permanently upgrade one adjacent weapon or potion of your choice by 2.",
     effects: [{ kind: "boostAdjacent", amount: 2 }],
@@ -283,7 +228,6 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     id: "anvil-of-ages",
     affectsSymbolClasses: ["weapon", "potion"],
     name: "Anvil of Ages",
-    art: "sym_fire1.png",
     rarity: "rare",
     description: "Permanently upgrade all adjacent weapons and potions by 3.",
     effects: [{ kind: "boostAdjacentAll", amount: 3 }],

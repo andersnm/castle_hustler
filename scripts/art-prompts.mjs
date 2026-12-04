@@ -27,7 +27,7 @@ lines.push(
   `2. Ask for a square image. Each sheet is a ${GRID}x${GRID} grid, cells read left-to-right, top-to-bottom, on a flat ${KEY_COLOR} (magenta) background.`,
   "3. Save the result as `art/incoming/<sheet-name>.png` (e.g. `art/incoming/sheet-01.png`).",
   "4. Run `npm run art:import` - it slices each sheet, removes the magenta background, trims, resizes to 256x256 and writes `art/symbols/<symbol-id>.png`.",
-  "5. The game picks up `art/symbols/*.png` automatically; symbols without a file keep their original placeholder art.",
+  "5. The game loads `art/symbols/<symbol-id>.png` for every symbol; a test fails if any symbol is missing its icon.",
   "",
   "Single symbols: generate one icon with a **variant prompt** and save it as `art/incoming/<symbol-id>.png`; `art:import` handles it the same way (no slicing). Re-run a prompt as often as you like to get variants, overwriting the file.",
   "",
