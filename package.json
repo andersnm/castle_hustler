@@ -1,0 +1,20 @@
+{
+  "name": "castle-hustler-rebuild",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "test": "vitest run",
+    "art:prompts": "node scripts/art-prompts.mjs",
+    "art:import": "node scripts/art-import.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vitest": "^5.1.2"
+  }
+}
