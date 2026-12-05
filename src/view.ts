@@ -33,6 +33,7 @@ const HEIGHT = 720;
 const CARD_SIZE = 148;
 const CARD_GAP = 12;
 const POP_MS = 520;
+const ATTACK_MS = 650;
 const DIM_FADE_MS = 250;
 const BOARD_DIM_ALPHA = 0.6;
 const POTION_CAPTIONS = ["HEAL POTION", "MAX HEALTH POTION", "MAX BLOCK POTION"];
@@ -348,7 +349,7 @@ export class GameView {
   private actorMotion(actor: "hero" | "enemy", now: number): { x: number; y: number } {
     const motion = this.attackMotion;
     if (!motion) return { x: 0, y: 0 };
-    const progress = (now - motion.startedAt) / 650;
+    const progress = (now - motion.startedAt) / ATTACK_MS;
     if (progress >= 1) {
       this.attackMotion = null;
       return { x: 0, y: 0 };
@@ -1143,17 +1144,6 @@ export class GameView {
     this.drawButton("‹ BACK", 40, 646, 170, () => backToRewardChoice(this.state));
   }
 
-  private drawRewardActors(): void {
-    if (!this.attackMotion) return;
-    const now = performance.now();
-    const heroMotion = this.actorMotion("hero", now);
-    const enemyMotion = this.actorMotion("enemy", now);
-    this.drawImage("hero.png", 18 + heroMotion.x, 560 + heroMotion.y, 72, 72);
-    if (this.state.enemy) {
-      this.drawImage(this.state.enemy.art, 1190 + enemyMotion.x, 560 + enemyMotion.y, 72, 72);
-    }
-  }
-
   private drawOptionPanels(
     title: string,
     subtitle: string,
@@ -1168,7 +1158,6 @@ export class GameView {
     allowBack = true,
   ): void {
     this.drawBackground("woodbg2.jpg", 0.34);
-    this.drawRewardActors();
     this.drawText(title, 640, 150, 32, "#f1ce91", "center");
     this.drawText(subtitle, 640, 192, 20, "#f5d384", "center");
     const width = 330;
@@ -1285,7 +1274,6 @@ export class GameView {
       upgrades: this.state.rewardUpgrades[this.state.rewardOptions.indexOf(symbol)] ?? 0,
     }));
     this.drawBackground("woodbg2.jpg", 0.34);
-    this.drawRewardActors();
     this.drawText(
       "CHOOSE A NEW SYMBOL",
       640,
@@ -1342,13 +1330,8 @@ export class GameView {
 
   private drawEnding(victory: boolean): void {
     this.drawBackground("woodbg2.jpg", 0.36);
-    const now = performance.now();
-    const heroMotion = this.actorMotion("hero", now);
-    const enemyMotion = this.actorMotion("enemy", now);
-    this.drawImage("hero.png", 130 + heroMotion.x, 310 + heroMotion.y, 150, 150);
-    if (this.state.enemy) {
-      this.drawImage(this.state.enemy.art, 1000 + enemyMotion.x, 310 + enemyMotion.y, 150, 150);
-    }
+    this.drawImage("hero.png", 130, 310, 150, 150);
+    if (this.state.enemy) this.drawImage(this.state.enemy.art, 1000, 310, 150, 150);
     this.drawImage(victory ? "victory.png" : "defeat.png", 390, 70, 500, 300);
     this.drawText(
       victory ? "The Crownless Keep is yours." : "Your expedition ends here.",
@@ -1371,16 +1354,25 @@ export class GameView {
     });
   }
 
+  // The model leaves combat on the final blow; keep showing the battle until that attack has played out.
+  private battleFinishing(now: number): boolean {
+    const finishing = this.currentScreen === "combat" && this.state.screen !== "combat" && this.attackMotion !== null &&
+      now - this.attackMotion.startedAt < ATTACK_MS;
+    if (!finishing && this.state.screen !== "combat") this.attackMotion = null;
+    return finishing;
+  }
+
   render(): void {
     this.hitAreas.length = 0;
     const now = performance.now();
-    this.onScreenChanged(now);
+    const finishing = this.battleFinishing(now);
+    if (!finishing) this.onScreenChanged(now);
     const transitionProgress = Math.min(1, (now - this.screenEnteredAt) / 420);
     const transitionEase = 1 - (1 - transitionProgress) ** 3;
     this.context.save();
     this.context.globalAlpha = transitionEase;
     this.context.translate(0, -34 * (1 - transitionEase));
-    switch (this.state.screen) {
+    switch (finishing ? "combat" : this.state.screen) {
       case "menu":
         this.drawMenu();
         break;
@@ -1410,6 +1402,8 @@ export class GameView {
         break;
     }
     this.context.restore();
+    // The finished battle is only being watched, not played.
+    if (finishing) this.hitAreas.length = 0;
     this.fireworks.draw(this.context, now);
 
     const reelActive = this.spinning && this.reelState !== null;
@@ -1423,10 +1417,10 @@ export class GameView {
     }
 
     const attackAnimating = this.attackMotion !== null &&
-      now - this.attackMotion.startedAt < 650;
+      now - this.attackMotion.startedAt < ATTACK_MS;
     const sceneAnimating = transitionProgress < 1;
     const screenAnimating = this.state.screen === "upgradeReveal";
-    if (reelActive || attackAnimating || sceneAnimating || screenAnimating || this.fireworks.active) {
+    if (finishing || reelActive || attackAnimating || sceneAnimating || screenAnimating || this.fireworks.active) {
       this.scheduleFrame();
     }
   }
