@@ -2,12 +2,6 @@ export type ArtKey =
   | "woodbg2.jpg"
   | "arena1.jpg"
   | "casterlogo.png"
-  | "hero.png"
-  | "enemy.png"
-  | "enemy2.png"
-  | "enemy3.png"
-  | "enemy4.png"
-  | "enemy5.png"
   | "victory.png"
   | "defeat.png";
 
@@ -65,12 +59,15 @@ export type EnemyIntent =
   | { kind: "heal"; amount: number }
   | { kind: "wait" };
 
+// Regular enemies fill most floors, minibosses every fifth floor, and a boss the final floor.
+export type EnemyRank = "regular" | "miniboss" | "boss";
+
+// Each enemy's art is art/characters/<id>.png.
 export type EnemyDefinition = {
   id: string;
   name: string;
-  art: ArtKey;
+  rank: EnemyRank;
   health: number;
-  elite?: boolean;
   intents: readonly EnemyIntent[];
 };
 

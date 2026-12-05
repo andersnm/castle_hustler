@@ -70,7 +70,7 @@ const BASE_SYMBOLS: readonly BaseSymbol[] = [
     description: "Gain 1 gold.",
     effects: [{ kind: "gainGold", amount: 1 }],
     actionCost: 0,
-    exhaustAfter: 4,
+    exhaustAfter: 3,
   },
   {
     id: "purging-flame",
@@ -277,11 +277,13 @@ export const STARTING_DECK_IDS: readonly string[] = [
   "optimizer",
 ];
 
+// Every enemy charges at some point; the charge step is moved to the front of each cycle when a fight starts.
 export const ENEMIES: readonly EnemyDefinition[] = [
   {
+    // Weak but erratic: hits, hides, then a charged hit.
     id: "canthearu",
     name: "Canthearu",
-    art: "enemy.png",
+    rank: "regular",
     health: 9,
     intents: [
       { kind: "attack", amount: 3 },
@@ -294,7 +296,7 @@ export const ENEMIES: readonly EnemyDefinition[] = [
   {
     id: "sawthem",
     name: "Sawthem",
-    art: "enemy2.png",
+    rank: "regular",
     health: 15,
     intents: [
       { kind: "block", amount: 3 },
@@ -307,7 +309,7 @@ export const ENEMIES: readonly EnemyDefinition[] = [
   {
     id: "krieger",
     name: "Krieger",
-    art: "enemy3.png",
+    rank: "regular",
     health: 20,
     intents: [
       { kind: "block", amount: 4 },
@@ -318,11 +320,104 @@ export const ENEMIES: readonly EnemyDefinition[] = [
     ],
   },
   {
+    // Swarming biter: many small hits that a little charge makes painful.
+    id: "gravemaw",
+    name: "Gravemaw",
+    rank: "regular",
+    health: 14,
+    intents: [
+      { kind: "attack", amount: 2 },
+      { kind: "attack", amount: 3 },
+      { kind: "charge", amount: 1 },
+      { kind: "attack", amount: 3 },
+    ],
+  },
+  {
+    // Turtle: walls up, then lands one huge blow.
+    id: "ironhide",
+    name: "Ironhide",
+    rank: "regular",
+    health: 22,
+    intents: [
+      { kind: "block", amount: 5 },
+      { kind: "charge", amount: 3 },
+      { kind: "block", amount: 4 },
+      { kind: "attack", amount: 7 },
+      { kind: "wait" },
+    ],
+  },
+  {
+    // Fragile witch who heals and builds charge; kill her fast.
+    id: "hexmire",
+    name: "Hexmire",
+    rank: "regular",
+    health: 12,
+    intents: [
+      { kind: "charge", amount: 2 },
+      { kind: "attack", amount: 4 },
+      { kind: "heal", amount: 4 },
+      { kind: "charge", amount: 1 },
+      { kind: "attack", amount: 5 },
+    ],
+  },
+  {
+    // Relentless beast: attacks almost every turn.
+    id: "bramblefang",
+    name: "Bramblefang",
+    rank: "regular",
+    health: 13,
+    intents: [
+      { kind: "attack", amount: 4 },
+      { kind: "attack", amount: 4 },
+      { kind: "charge", amount: 1 },
+      { kind: "attack", amount: 5 },
+      { kind: "block", amount: 2 },
+    ],
+  },
+  {
+    // Slow builder: long wind-up, then a heavy strike.
+    id: "mournwraith",
+    name: "Mournwraith",
+    rank: "regular",
+    health: 16,
+    intents: [
+      { kind: "wait" },
+      { kind: "charge", amount: 3 },
+      { kind: "heal", amount: 3 },
+      { kind: "attack", amount: 7 },
+    ],
+  },
+  {
+    // Short, fast cycle of firebolts.
+    id: "sootling",
+    name: "Sootling",
+    rank: "regular",
+    health: 10,
+    intents: [
+      { kind: "attack", amount: 3 },
+      { kind: "charge", amount: 2 },
+      { kind: "attack", amount: 4 },
+    ],
+  },
+  {
+    // Executioner: telegraphs a massive swing between long pauses.
+    id: "vardek",
+    name: "Vardek the Headsman",
+    rank: "regular",
+    health: 19,
+    intents: [
+      { kind: "block", amount: 4 },
+      { kind: "charge", amount: 2 },
+      { kind: "attack", amount: 7 },
+      { kind: "wait" },
+      { kind: "attack", amount: 3 },
+    ],
+  },
+  {
     id: "rabbel",
     name: "Rabbel",
-    art: "enemy4.png",
+    rank: "miniboss",
     health: 25,
-    elite: true,
     intents: [
       { kind: "attack", amount: 5 },
       { kind: "wait" },
@@ -332,17 +427,46 @@ export const ENEMIES: readonly EnemyDefinition[] = [
     ],
   },
   {
+    // Sustains herself: attacks, shields and heals in a long cycle.
+    id: "skarra",
+    name: "Skarra the Bone Queen",
+    rank: "miniboss",
+    health: 24,
+    intents: [
+      { kind: "charge", amount: 2 },
+      { kind: "attack", amount: 5 },
+      { kind: "heal", amount: 4 },
+      { kind: "attack", amount: 5 },
+      { kind: "block", amount: 6 },
+      { kind: "attack", amount: 6 },
+    ],
+  },
+  {
     id: "romulis",
     name: "Romulis, the Crownless",
-    art: "enemy5.png",
+    rank: "boss",
     health: 38,
-    elite: true,
     intents: [
       { kind: "charge", amount: 2 },
       { kind: "attack", amount: 6 },
       { kind: "block", amount: 5 },
       { kind: "attack", amount: 7 },
       { kind: "heal", amount: 4 },
+    ],
+  },
+  {
+    // Fortress of a boss: heavy block and charge, then crushing blows.
+    id: "malgrath",
+    name: "Malgrath, the Hollow King",
+    rank: "boss",
+    health: 34,
+    intents: [
+      { kind: "block", amount: 7 },
+      { kind: "charge", amount: 3 },
+      { kind: "attack", amount: 6 },
+      { kind: "attack", amount: 8 },
+      { kind: "heal", amount: 3 },
+      { kind: "wait" },
     ],
   },
 ];

@@ -1,14 +1,13 @@
-import { ART_URLS, SYMBOL_ART_URLS } from "./assets";
+import { ART_URLS, CHARACTER_ART_URLS, SYMBOL_ART_URLS } from "./assets";
 import { Fireworks } from "./fireworks";
 import { DEFAULT_SETTINGS, DIFFICULTIES, LENGTHS } from "./game/balance";
-import { SYMBOLS, SYMBOL_BY_ID, boostedAmount, classNoun } from "./game/content";
+import { ENEMIES, SYMBOLS, SYMBOL_BY_ID, boostedAmount, classNoun } from "./game/content";
 import {
   availableActionCost,
   backToRewardChoice,
   buyShopSymbol,
   buyShopUpgrade,
   chooseRewardKind,
-  isMinibossFloor,
   statAmount,
   cardAt,
   createMenuState,
@@ -59,6 +58,7 @@ export class GameView {
   private readonly context: CanvasRenderingContext2D;
   private readonly images = new Map<ArtKey, HTMLImageElement>();
   private readonly symbolImages = new Map<string, HTMLImageElement>();
+  private readonly characterImages = new Map<string, HTMLImageElement>();
   private readonly hitAreas: HitArea[] = [];
   private state: GameState;
   private spinning = false;
@@ -114,6 +114,9 @@ export class GameView {
       ...SYMBOLS.map(async ({ id }) => {
         this.symbolImages.set(id, await load(SYMBOL_ART_URLS[id], `art/symbols/${id}.png`));
       }),
+      ...["hero", ...ENEMIES.map((enemy) => enemy.id)].map(async (id) => {
+        this.characterImages.set(id, await load(CHARACTER_ART_URLS[id], `art/characters/${id}.png`));
+      }),
     ]);
     this.render();
   }
@@ -121,6 +124,16 @@ export class GameView {
   private drawSymbolImage(symbol: { id: string }, x: number, y: number, width: number, height: number): void {
     const image = this.symbolImages.get(symbol.id);
     if (image) this.context.drawImage(image, x, y, width, height);
+  }
+
+  // Fits a character ("hero" or an enemy id) inside the box without stretching, standing on its bottom edge.
+  private drawCharacter(id: string, x: number, y: number, width: number, height: number): void {
+    const image = this.characterImages.get(id);
+    if (!image) return;
+    const scale = Math.min(width / image.width, height / image.height);
+    const drawWidth = image.width * scale;
+    const drawHeight = image.height * scale;
+    this.context.drawImage(image, x + (width - drawWidth) / 2, y + height - drawHeight, drawWidth, drawHeight);
   }
 
   private readonly onPointerDown = (event: PointerEvent): void => {
@@ -587,7 +600,7 @@ export class GameView {
     this.drawPanel(24, 110, 292, 500);
     const now = performance.now();
     const heroMotion = this.actorMotion("hero", now);
-    this.drawImage("hero.png", 104 + heroMotion.x, 124 + heroMotion.y, 132, 132);
+    this.drawCharacter("hero", 104 + heroMotion.x, 124 + heroMotion.y, 132, 132);
     this.drawText("THE HUSTLER", 170, 278, 22, "#f1ce91", "center");
     this.drawText(`Health  ${this.state.hero.health} / ${this.state.hero.maxHealth}`, 48, 318, 19);
     this.drawProgressBar(48, 329, 244, 13, this.state.hero.health / this.state.hero.maxHealth, "#d35445");
@@ -607,10 +620,10 @@ export class GameView {
 
     this.drawPanel(964, 110, 292, 500);
     const enemyMotion = this.actorMotion("enemy", now);
-    this.drawImage(enemy.art, 1040 + enemyMotion.x, 124 + enemyMotion.y, 140, 140);
+    this.drawCharacter(enemy.id, 1040 + enemyMotion.x, 124 + enemyMotion.y, 140, 140);
     this.drawText(enemy.name, 1110, 278, 22, "#f1ce91", "center");
-    if (enemy.id === "romulis") this.drawText("FINAL BOSS", 1110, 298, 13, "#ee987b", "center");
-    else if (isMinibossFloor(this.state.floor, this.state.finalFloor)) {
+    if (enemy.rank === "boss") this.drawText("FINAL BOSS", 1110, 298, 13, "#ee987b", "center");
+    else if (enemy.rank === "miniboss") {
       this.drawText("MINIBOSS", 1110, 298, 13, "#ee987b", "center");
     }
     this.drawText(`Health  ${enemy.health} / ${enemy.maxHealth}`, 988, 318, 19);
@@ -1330,8 +1343,8 @@ export class GameView {
 
   private drawEnding(victory: boolean): void {
     this.drawBackground("woodbg2.jpg", 0.36);
-    this.drawImage("hero.png", 130, 310, 150, 150);
-    if (this.state.enemy) this.drawImage(this.state.enemy.art, 1000, 310, 150, 150);
+    this.drawCharacter("hero", 130, 310, 150, 150);
+    if (this.state.enemy) this.drawCharacter(this.state.enemy.id, 1000, 310, 150, 150);
     this.drawImage(victory ? "victory.png" : "defeat.png", 390, 70, 500, 300);
     this.drawText(
       victory ? "The Crownless Keep is yours." : "Your expedition ends here.",

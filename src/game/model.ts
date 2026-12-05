@@ -12,6 +12,7 @@ import type {
   BoardCard,
   EnemyDefinition,
   EnemyIntent,
+  EnemyRank,
   EnemyState,
   GameState,
   RunSettings,
@@ -27,7 +28,7 @@ export const UPGRADE_PRICE = 3;
 export const SHOP_PRICES = { common: 2, uncommon: 4, rare: 6 } as const;
 export { FINAL_FLOOR };
 
-// Every MINIBOSS_EVERY-th floor before the last is an elite fight; the last floor is the boss.
+// Every MINIBOSS_EVERY-th floor before the last is a miniboss fight; the last floor is a boss.
 const MINIBOSS_EVERY = 5;
 // Share of maximum health restored after each victory.
 const VICTORY_HEAL_FRACTION = 0.25;
@@ -126,20 +127,23 @@ export function isMinibossFloor(floor: number, finalFloor: number): boolean {
   return floor < finalFloor && floor % MINIBOSS_EVERY === 0;
 }
 
+export function rankForFloor(floor: number, finalFloor: number): EnemyRank {
+  if (floor === finalFloor) return "boss";
+  return isMinibossFloor(floor, finalFloor) ? "miniboss" : "regular";
+}
+
+// Minibosses and bosses offer better rewards and gold.
+export const isElite = (enemy: { rank: EnemyRank }): boolean => enemy.rank !== "regular";
+
 function enemyForFloor(floor: number, finalFloor: number, random: () => number): EnemyDefinition {
-  if (floor === finalFloor) {
-    const boss = ENEMIES.find((enemy) => enemy.id === "romulis");
-    if (!boss) throw new Error("The final boss is missing.");
-    return boss;
-  }
-  const elite = isMinibossFloor(floor, finalFloor);
-  const pool = ENEMIES.filter((enemy) => enemy.id !== "romulis" && Boolean(enemy.elite) === elite);
+  const rank = rankForFloor(floor, finalFloor);
+  const pool = ENEMIES.filter((enemy) => enemy.rank === rank);
   const enemy = pool[randomIndex(pool.length, random)];
-  if (!enemy) throw new Error(`No enemy is configured for floor ${floor}.`);
+  if (!enemy) throw new Error(`No ${rank} enemy is configured for floor ${floor}.`);
   return enemy;
 }
 
-// Every battle starts with a fresh coin (bronze, silver or gold by rarity odds) joining the deck.
+// Every battle starts with a fresh coin joining the deck.
 function grantBattleCoin(state: GameState, random: () => number): void {
   const coins = SYMBOLS.filter((symbol) => symbol.class === "coin");
   const [coin] = drawSymbols(random, 1, runProgress(state), false, coins);
@@ -159,7 +163,7 @@ export function startCombat(
 ): void {
   const definition = ENEMIES.find((enemy) => enemy.id === enemyId);
   if (!definition) throw new Error(`Unknown enemy: ${enemyId}`);
-  const scaled = scaledEnemy(definition, state.floor, definition.id === "romulis", state.settings);
+  const scaled = scaledEnemy(definition, state.floor, state.settings);
   state.enemy = {
     ...definition,
     intents: scaled.intents,
@@ -169,7 +173,7 @@ export function startCombat(
     block: 0,
     charge: 0,
   };
-  state.rewardGold = battleGold(scaled.health, state.floor, state.settings, Boolean(definition.elite));
+  state.rewardGold = battleGold(scaled.health, state.floor, state.settings, isElite(definition));
   state.screen = "combat";
   state.turn = 0;
   state.spentThisTurn = [];
@@ -622,7 +626,7 @@ function upgradeCandidates(state: GameState, random: () => number): string[] {
 }
 
 function prepareSymbolRewards(state: GameState, random: () => number): void {
-  if (state.rewardOptions.length === 0) setRewards(state, random, Boolean(state.enemy?.elite));
+  if (state.rewardOptions.length === 0) setRewards(state, random, state.enemy ? isElite(state.enemy) : false);
 }
 
 function prepareStatRewards(state: GameState): void {

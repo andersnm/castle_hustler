@@ -11,7 +11,7 @@ export const LENGTHS: Record<RunLength, { label: string; floors: number; equival
 
 // Easy softens every enemy and hard toughens them, relative to the tuned curve.
 export const DIFFICULTIES: Record<Difficulty, { label: string; enemyFactor: number }> = {
-  easy: { label: "Easy", enemyFactor: 0.6 },
+  easy: { label: "Easy", enemyFactor: 0.7 },
   hard: { label: "Hard", enemyFactor: 1.4 },
 };
 
@@ -313,7 +313,7 @@ export function heroPower(floor: number): HeroPower {
 
 /** How much harder than the baseline a floor should feel, on top of hero growth. */
 export function difficulty(floor: number): number {
-  return 1 + 0.05 * (floor - 1);
+  return 1.04 + 0.05 * (floor - 1);
 }
 
 /** Health multiplier for every enemy except the final boss. */
@@ -360,10 +360,10 @@ export function scaleIntent(intent: EnemyIntent, scale: EnemyScale): EnemyIntent
 export function scaledEnemy(
   definition: EnemyDefinition,
   floor: number,
-  boss: boolean,
   settings: RunSettings = DEFAULT_SETTINGS,
 ): { health: number; intents: EnemyIntent[] } {
-  const scale = enemyScale(floor, Boolean(definition.elite), boss, settings);
+  const boss = definition.rank === "boss";
+  const scale = enemyScale(floor, definition.rank === "miniboss", boss, settings);
   // Normal enemies and minibosses are tougher so fights last long enough for charge to matter; the boss keeps its tuning.
   const toughness = boss ? 1 : NON_BOSS_HEALTH_FACTOR;
   // Charging first means every fight starts by building the enemy's damage bonus.

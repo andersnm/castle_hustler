@@ -1,15 +1,19 @@
-// Slices generated sheets / single icons from art/incoming into art/symbols/<id>.png. Run: npm run art:import
+// Slices generated sheets / single icons from art/incoming into art/symbols/<id>.png, and character images into art/characters/<id>.png. Run: npm run art:import
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import sharp from "sharp";
-import { GRID, ROOT, briefs, retired, sheetName, sheets } from "./art-lib.mjs";
+import { GRID, ROOT, briefs, characterBriefs, retired, sheetName, sheets } from "./art-lib.mjs";
 
 const OUT_SIZE = 256;
+// Characters keep their proportions and are scaled to fit inside this square.
+const CHARACTER_SIZE = 512;
 const EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
 const incoming = join(ROOT, "art", "incoming");
 const outDir = join(ROOT, "art", "symbols");
+const characterDir = join(ROOT, "art", "characters");
 mkdirSync(incoming, { recursive: true });
 mkdirSync(outDir, { recursive: true });
+mkdirSync(characterDir, { recursive: true });
 
 // Turns magenta-ish pixels transparent, with a soft edge to avoid pink fringes.
 async function keyOut(buffer, width, height) {
@@ -40,6 +44,16 @@ async function finish(buffer, width, height, id) {
   console.log(`  -> art/symbols/${id}.png`);
 }
 
+async function finishCharacter(buffer, width, height, id) {
+  const keyed = await keyOut(buffer, width, height);
+  await sharp(keyed)
+    .trim()
+    .resize(CHARACTER_SIZE, CHARACTER_SIZE, { fit: "inside" })
+    .png()
+    .toFile(join(characterDir, `${id}.png`));
+  console.log(`  -> art/characters/${id}.png`);
+}
+
 let imported = 0;
 
 for (const [index, group] of sheets.entries()) {
@@ -61,12 +75,15 @@ for (const [index, group] of sheets.entries()) {
 
 for (const name of readdirSync(incoming)) {
   const id = name.replace(/\.(png|jpe?g|webp)$/i, "");
-  if (!(id in briefs) || retired.has(id)) continue;
+  const character = id in characterBriefs;
+  if (!character && (!(id in briefs) || retired.has(id))) continue;
   console.log(`${name}`);
   const file = join(incoming, name);
   const { width, height } = await sharp(file).metadata();
-  await finish(await sharp(file).png().toBuffer(), width, height, id);
+  const buffer = await sharp(file).png().toBuffer();
+  if (character) await finishCharacter(buffer, width, height, id);
+  else await finish(buffer, width, height, id);
   imported++;
 }
 
-console.log(imported === 0 ? "Nothing to import. Put sheets in art/incoming (see ART-PROMPTS.md)." : `Imported ${imported} symbol(s).`);
+console.log(imported === 0 ? "Nothing to import. Put sheets or images in art/incoming (see ART-PROMPTS.md)." : `Imported ${imported} image(s).`);

@@ -8,6 +8,8 @@ export const SHEET_SIZE = GRID * GRID;
 export const KEY_COLOR = "#FF00FF";
 
 export const briefs = JSON.parse(readFileSync(join(ROOT, "art", "symbol-briefs.json"), "utf8"));
+// The hero and every enemy, keyed by id; their art is art/characters/<id>.png.
+export const characterBriefs = JSON.parse(readFileSync(join(ROOT, "art", "character-briefs.json"), "utf8"));
 // Removed symbols keep their briefs so the cells of already generated sheets do not shift.
 export const retired = new Set(JSON.parse(readFileSync(join(ROOT, "art", "retired.json"), "utf8")));
 export const ids = Object.keys(briefs);

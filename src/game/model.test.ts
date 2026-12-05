@@ -32,7 +32,7 @@ describe("game model", () => {
     expect(state.screen).toBe("combat");
     expect(state.floor).toBe(1);
     expect(state.deck).toHaveLength(12);
-    expect(state.enemy?.elite).toBeFalsy();
+    expect(state.enemy?.rank).toBe("regular");
   });
 
   it("destroys a chosen adjacent symbol for good and spends the flame", () => {
@@ -553,7 +553,7 @@ describe("game model", () => {
     state.enemy = {
       id: "test-enemy",
       name: "Test Enemy",
-      art: "enemy.png",
+      rank: "regular",
       health: 10,
       maxHealth: 10,
       maxBlock: 10,
@@ -787,7 +787,7 @@ describe("game model", () => {
     state.rewardUpgrades = [0];
     selectReward(state, state.rewardOptions[0]?.id ?? "", fixedRandom);
     expect(state.floor).toBe(5);
-    expect(state.enemy?.id).toBe("romulis");
+    expect(state.enemy?.rank).toBe("boss");
   });
 
   it("follows the rarity weights when drawing symbols", () => {
@@ -808,20 +808,43 @@ describe("game model", () => {
       }
     }
   });
-  it("makes every floor a battle, with a miniboss every fifth floor and the boss last", () => {
+  it("makes every floor a battle, with a miniboss every fifth floor and a boss last", () => {
     const state = startRun(fixedRandom);
     for (let floor = 1; floor < FINAL_FLOOR; floor += 1) {
       expect(state.screen).toBe("combat");
       expect(state.floor).toBe(floor);
-      expect(Boolean(state.enemy?.elite)).toBe(floor % 5 === 0);
+      expect(state.enemy?.rank).toBe(floor % 5 === 0 ? "miniboss" : "regular");
       expect(isMinibossFloor(floor, FINAL_FLOOR)).toBe(floor % 5 === 0);
       state.screen = "rewardChoice";
       chooseRewardKind(state, "stat", fixedRandom);
       selectStat(state, "gold", fixedRandom);
     }
     expect(state.floor).toBe(FINAL_FLOOR);
-    expect(state.enemy?.id).toBe("romulis");
+    expect(state.enemy?.rank).toBe("boss");
     expect(isMinibossFloor(FINAL_FLOOR, FINAL_FLOOR)).toBe(false);
+  });
+
+  it("has 10 regular enemies, 2 minibosses and 2 bosses with unique ids, each with its own intent cycle", () => {
+    const ranks = (rank: string) => ENEMIES.filter((enemy) => enemy.rank === rank).length;
+    expect([ranks("regular"), ranks("miniboss"), ranks("boss")]).toEqual([10, 2, 2]);
+    expect(new Set(ENEMIES.map((enemy) => enemy.id)).size).toBe(ENEMIES.length);
+    expect(new Set(ENEMIES.map((enemy) => JSON.stringify(enemy.intents))).size).toBe(ENEMIES.length);
+  });
+
+  it("picks the miniboss and boss at random from their pools", () => {
+    for (const [floor, rank] of [[5, "miniboss"], [FINAL_FLOOR, "boss"]] as const) {
+      const seen = new Set<string>();
+      for (const roll of [0, 0.99]) {
+        const state = startRun(() => roll);
+        state.floor = floor - 1;
+        state.screen = "rewardChoice";
+        chooseRewardKind(state, "stat", () => roll);
+        selectStat(state, "gold", () => roll);
+        expect(state.enemy?.rank).toBe(rank);
+        seen.add(state.enemy?.id ?? "");
+      }
+      expect(seen.size).toBe(2);
+    }
   });
 
   it("restores a quarter of maximum health after a victory", () => {
@@ -916,11 +939,9 @@ describe("game model", () => {
     if (!sword) throw new Error("Test setup failed.");
     expect(boostedAmount(sword, 0, 3)).toBe(5);
   });
-  it("makes gold coins free and exhaust after 4 uses", () => {
-    for (const id of ["copper-coin"]) {
-      expect(SYMBOL_BY_ID.get(id)?.exhaustAfter).toBe(4);
-      expect(SYMBOL_BY_ID.get(id)?.actionCost).toBe(0);
-    }
+  it("makes copper coins free and exhaust after 3 uses", () => {
+    expect(SYMBOL_BY_ID.get("copper-coin")?.exhaustAfter).toBe(3);
+    expect(SYMBOL_BY_ID.get("copper-coin")?.actionCost).toBe(0);
   });
 
   it("draws stat boosters, potions and upgraders more often than the basic weapons", () => {
