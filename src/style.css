@@ -14,15 +14,12 @@ html,
 body,
 #app {
   width: 100%;
-  min-width: 360px;
-  min-height: 100%;
+  height: 100%;
   margin: 0;
+  overflow: hidden;
 }
 
 body {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
   background:
     radial-gradient(ellipse at center, #34251a 0%, #17120d 78%);
 }
@@ -30,15 +27,16 @@ body {
 #app {
   display: grid;
   place-items: center;
-  padding: 18px;
+  height: 100vh;
+  height: 100dvh;
 }
 
+/* Largest 16:9 box that fits the window; the game letterboxes instead of scrolling. */
 #game {
   display: block;
-  width: min(100%, 1280px);
-  height: auto;
+  width: min(100vw, 100vh * 16 / 9);
+  width: min(100dvw, 100dvh * 16 / 9);
   aspect-ratio: 16 / 9;
-  border: 1px solid #6d4e2e;
   box-shadow: 0 18px 70px #000b;
   touch-action: manipulation;
 }
